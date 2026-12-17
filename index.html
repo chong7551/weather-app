@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 위치 날씨 — Location Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-clear-day">
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>내 위치 날씨</h1>
+      </div>
+
+      <div class="controls-row">
+        <form id="search-form" class="search-box" autocomplete="off">
+          <input
+            id="city-input"
+            type="text"
+            placeholder="도시 이름 검색 (예: 서울, 부산, Tokyo)"
+            aria-label="도시 이름 검색"
+          />
+          <button type="submit" class="btn-search">검색</button>
+          <ul id="search-results" class="search-dropdown hidden" role="listbox"></ul>
+        </form>
+
+        <button id="btn-locate" type="button" class="btn-locate" title="현재 브라우저 위치로 날씨 조회">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+            <circle cx="12" cy="12" r="7" stroke-opacity="0.35"></circle>
+          </svg>
+          <span>내 위치</span>
+        </button>
+
+        <div class="unit-toggle" role="group" aria-label="온도 단위 전환">
+          <button type="button" class="unit-btn active" data-unit="C">°C</button>
+          <button type="button" class="unit-btn" data-unit="F">°F</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="quick-cities" aria-label="빠른 도시 선택">
+      <span class="quick-label">빠른 이동:</span>
+      <button type="button" class="chip" data-lat="37.5665" data-lon="126.9780" data-name="서울특별시">서울</button>
+      <button type="button" class="chip" data-lat="35.1796" data-lon="129.0756" data-name="부산광역시">부산</button>
+      <button type="button" class="chip" data-lat="33.4996" data-lon="126.5312" data-name="제주시">제주</button>
+      <button type="button" class="chip" data-lat="35.6762" data-lon="139.6503" data-name="도쿄">도쿄</button>
+      <button type="button" class="chip" data-lat="40.7128" data-lon="-74.0060" data-name="뉴욕">뉴욕</button>
+      <button type="button" class="chip" data-lat="51.5072" data-lon="-0.1276" data-name="런던">런던</button>
+    </div>
+
+    <section id="status-banner" class="status-banner" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="status-text">브라우저 위치 정보를 확인하는 중입니다...</span>
+    </section>
+
+    <section id="weather-content" class="weather-content hidden">
+      <!-- Current Weather Hero -->
+      <article class="glass-card hero-card">
+        <div class="hero-left">
+          <div class="location-meta">
+            <span id="location-badge" class="badge">GPS 위치</span>
+            <span id="coords-text" class="coords-text">위도 -- / 경도 --</span>
+          </div>
+          <h2 id="location-name" class="location-name">위치 확인 중</h2>
+          <p id="updated-time" class="updated-time">업데이트: --</p>
+
+          <div class="temp-row">
+            <span id="current-temp" class="current-temp">--°</span>
+            <div class="temp-meta">
+              <p id="weather-desc" class="weather-desc">--</p>
+              <p id="temp-range" class="temp-range">최고 --° · 최저 --°</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div id="hero-icon" class="hero-icon" aria-hidden="true"></div>
+          <div class="sun-times">
+            <span>일출 <strong id="sunrise-time">--:--</strong></span>
+            <span>일몰 <strong id="sunset-time">--:--</strong></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Kakao Map -->
+      <section class="glass-card section-card map-card" aria-label="카카오 지도">
+        <div class="section-header map-header">
+          <div>
+            <h3>위치 지도 (Kakao Map)</h3>
+            <span id="map-hint" class="section-hint">지도를 클릭하면 해당 위치의 날씨를 조회합니다</span>
+          </div>
+          <button id="btn-recenter-map" type="button" class="btn-map-recenter">현재 위치로 중심 이동</button>
+        </div>
+        <div id="kakao-map-wrap" class="kakao-map-wrap">
+          <div id="kakao-map" class="kakao-map"></div>
+          <div id="map-fallback" class="map-fallback hidden">
+            <p id="map-fallback-text">카카오 지도를 불러오는 중입니다...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detail Metrics -->
+      <section class="metrics-grid" aria-label="세부 기상 정보">
+        <article class="glass-card metric-card">
+          <span class="metric-label">체감 온도</span>
+          <strong id="metric-feels" class="metric-value">--°</strong>
+          <span id="metric-feels-note" class="metric-sub">현재 체감</span>
+        </article>
+        <article class="glass-card metric-card">
+          <span class="metric-label">습도</span>
+          <strong id="metric-humidity" class="metric-value">--%</strong>
+          <span id="metric-humidity-note" class="metric-sub">상대 습도</span>
+        </article>
+        <article class="glass-card metric-card">
+          <span class="metric-label">풍속</span>
+          <strong id="metric-wind" class="metric-value">-- m/s</strong>
+          <span id="metric-wind-note" class="metric-sub">10m 고도 기준</span>
+        </article>
+        <article class="glass-card metric-card">
+          <span class="metric-label">강수 확률 / 양</span>
+          <strong id="metric-precip" class="metric-value">--%</strong>
+          <span id="metric-precip-note" class="metric-sub">현재 강수 -- mm</span>
+        </article>
+        <article class="glass-card metric-card">
+          <span class="metric-label">자외선 지수</span>
+          <strong id="metric-uv" class="metric-value">--</strong>
+          <span id="metric-uv-note" class="metric-sub">오늘 최대</span>
+        </article>
+        <article class="glass-card metric-card">
+          <span class="metric-label">기압</span>
+          <strong id="metric-pressure" class="metric-value">-- hPa</strong>
+          <span class="metric-sub">지표면 기압</span>
+        </article>
+      </section>
+
+      <!-- Hourly Forecast -->
+      <section class="glass-card section-card">
+        <div class="section-header">
+          <h3>시간별 예보 (24시간)</h3>
+          <span class="section-hint">좌우로 스크롤하세요</span>
+        </div>
+        <div id="hourly-list" class="hourly-list"></div>
+      </section>
+
+      <!-- 7-Day Forecast -->
+      <section class="glass-card section-card">
+        <div class="section-header">
+          <h3>주간 예보 (7일)</h3>
+          <span class="section-hint">일별 최저 · 최고 기온</span>
+        </div>
+        <div id="daily-list" class="daily-list"></div>
+      </section>
+    </section>
+
+    <footer class="app-footer">
+      <p>
+        브라우저 Geolocation API &amp; Open-Meteo 기상 데이터 기반 ·
+        <span id="accuracy-note">위치 권한을 허용하면 현재 위치의 날씨를 자동으로 불러옵니다.</span>
+      </p>
+    </footer>
+  </main>
+
+  <script
+    src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=75475a9f2100f2727eb1ed65080911ed&libraries=services&autoload=false"
+    async
+    onerror="window.__kakaoSdkLoadFailed = true"
+  ></script>
+  <script src="app.js"></script>
+</body>
+</html>
