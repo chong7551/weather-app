@@ -1,0 +1,13 @@
+{
+  "name": "weather-app",
+  "version": "2.0.0",
+  "description": "Location-based weather & public data dashboard with Node.js SQLite ingestion backend and Kakao Map",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "ingest": "node backend/ingest.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

@@ -72,7 +72,9 @@
         <div class="hero-left">
           <div class="location-meta">
             <span id="location-badge" class="badge">GPS 위치</span>
+            <span id="data-source-badge" class="badge badge-db">DB 연동 대기</span>
             <span id="coords-text" class="coords-text">위도 -- / 경도 --</span>
+            <button id="btn-refresh-location" type="button" class="btn-mini" title="외부 공식 API에서 현재 위치 최신 데이터 다시 적재">새로고침</button>
           </div>
           <h2 id="location-name" class="location-name">위치 확인 중</h2>
           <p id="updated-time" class="updated-time">업데이트: --</p>
@@ -163,11 +165,89 @@
         </div>
         <div id="daily-list" class="daily-list"></div>
       </section>
+
+      <!-- Air Quality (Ingested from Open-Meteo Air Quality) -->
+      <section id="air-quality-section" class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h3>대기질 · 미세먼지 정보</h3>
+            <span id="aq-advice" class="section-hint">Open-Meteo 공식 대기질 데이터 기반</span>
+          </div>
+          <span id="aq-grade-badge" class="badge aq-badge">--</span>
+        </div>
+        <div class="aq-grid">
+          <div class="aq-item">
+            <span class="metric-label">미세먼지 (PM10)</span>
+            <strong id="aq-pm10" class="aq-value">-- µg/m³</strong>
+          </div>
+          <div class="aq-item">
+            <span class="metric-label">초미세먼지 (PM2.5)</span>
+            <strong id="aq-pm25" class="aq-value">-- µg/m³</strong>
+          </div>
+          <div class="aq-item">
+            <span class="metric-label">유럽 대기질 지수 (EAQI)</span>
+            <strong id="aq-eaqi" class="aq-value">--</strong>
+          </div>
+          <div class="aq-item">
+            <span class="metric-label">오존 (O₃)</span>
+            <strong id="aq-ozone" class="aq-value">-- µg/m³</strong>
+          </div>
+          <div class="aq-item">
+            <span class="metric-label">이산화질소 (NO₂)</span>
+            <strong id="aq-no2" class="aq-value">-- µg/m³</strong>
+          </div>
+          <div class="aq-item">
+            <span class="metric-label">일산화탄소 (CO)</span>
+            <strong id="aq-co" class="aq-value">-- µg/m³</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Official Public Datasets Hub: Earthquakes & Exchange Rates -->
+      <section class="public-data-grid" aria-label="공식 공공 데이터 적재 정보">
+        <article class="glass-card section-card">
+          <div class="section-header">
+            <div>
+              <h3>최근 지진 현황 (USGS)</h3>
+              <span class="section-hint">규모 2.5 이상 최근 24시간 공식 피드</span>
+            </div>
+            <span id="eq-count-badge" class="badge">0건</span>
+          </div>
+          <div id="earthquake-list" class="feed-list"></div>
+        </article>
+
+        <article class="glass-card section-card">
+          <div class="section-header">
+            <div>
+              <h3>공식 기준 환율 (ECB)</h3>
+              <span id="fx-date-hint" class="section-hint">유럽중앙은행(Frankfurter) 기준</span>
+            </div>
+            <span class="badge">KRW 환산</span>
+          </div>
+          <div id="exchange-list" class="fx-list"></div>
+        </article>
+      </section>
+
+      <!-- Backend Ingestion & SQLite Storage Status -->
+      <section id="backend-status-section" class="glass-card section-card">
+        <div class="section-header map-header">
+          <div>
+            <h3>백엔드 DB 적재 현황 (SQLite)</h3>
+            <span id="db-meta-hint" class="section-hint">공식 API 수집 → SQLite 적재 → 프론트엔드 REST API 응답</span>
+          </div>
+          <button id="btn-ingest-now" type="button" class="btn-map-recenter">전체 공공데이터 지금 재수집</button>
+        </div>
+        <div id="db-stats-grid" class="db-stats-grid"></div>
+        <div class="ingest-log-wrap">
+          <p class="ingest-log-title">최근 백엔드 수집·적재 로그</p>
+          <ul id="ingest-log-list" class="ingest-log-list"></ul>
+        </div>
+      </section>
     </section>
 
     <footer class="app-footer">
       <p>
-        브라우저 Geolocation API &amp; Open-Meteo 기상 데이터 기반 ·
+        브라우저 Geolocation API · Node.js + SQLite 백엔드 적재(Open-Meteo 기상/대기질 · USGS 지진 · ECB 환율) ·
         <span id="accuracy-note">위치 권한을 허용하면 현재 위치의 날씨를 자동으로 불러옵니다.</span>
       </p>
     </footer>
